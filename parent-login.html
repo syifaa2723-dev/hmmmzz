@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NURVA - Parent Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF3FF;--surface:#FFFFFF;--primary:#2E6BF2;--primary-dark:#17399E;--primary-light:#E6EFFE;
+    --success:#2FA872;--success-dark:#1F7C54;--success-bg:#E3F6EC;
+    --warning:#F0A93E;--warning-dark:#B0700E;--warning-bg:#FFF2DD;
+    --text:#182338;--muted:#6C7A93;--border:#E2EAF8;
+    --radius-lg:24px;--radius-md:16px;
+    --shadow:0 12px 30px rgba(23,57,158,0.09);--shadow-sm:0 4px 12px rgba(23,57,158,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);position:relative;overflow-x:hidden;min-height:100vh;}
+  h1,h2,h3,h4{font-family:'Baloo 2',sans-serif;margin:0;}
+
+  .bg-blobs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+  .bg-blobs span{position:absolute;border-radius:50%;filter:blur(60px);}
+  .bg-blobs span:nth-child(1){width:280px;height:280px;background:var(--success);opacity:.12;top:-60px;right:-80px;}
+  .bg-blobs span:nth-child(2){width:320px;height:320px;background:var(--warning);opacity:.09;bottom:40px;left:-100px;}
+  .bg-blobs span:nth-child(3){width:220px;height:220px;background:var(--primary);opacity:.10;top:40%;right:-110px;}
+
+  .topbar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:18px 18px 0;}
+  .back-btn{width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;text-decoration:none;box-shadow:var(--shadow-sm);flex-shrink:0;}
+  .back-btn:hover{background:var(--primary-light);}
+  .lang-switch{position:relative;margin-left:auto;}
+  .lang-btn{display:flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;cursor:pointer;box-shadow:var(--shadow-sm);}
+  .lang-btn:hover{background:var(--primary-light);}
+  .lang-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--border);padding:6px;min-width:200px;z-index:31;}
+  .lang-menu.open{display:block;}
+  .lang-option{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;}
+  .lang-option:hover{background:var(--primary-light);}
+  .lang-option.active{background:var(--primary-light);color:var(--primary-dark);}
+  .lang-option.disabled{color:var(--muted);cursor:not-allowed;}
+  .lang-soon{font-size:9.5px;font-weight:700;background:var(--warning-bg);color:var(--warning-dark);padding:2px 7px;border-radius:999px;}
+
+  .wrap{position:relative;z-index:1;max-width:400px;margin:0 auto;padding:28px 22px 40px;display:flex;flex-direction:column;align-items:center;}
+  .mark{width:64px;height:64px;border-radius:19px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;margin-bottom:14px;box-shadow:0 12px 26px rgba(23,57,158,0.26);}
+  .title{font-size:21px;text-align:center;}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px;font-weight:500;text-align:center;max-width:300px;}
+
+  .login-card{width:100%;background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow);border:1px solid var(--border);padding:24px 20px;margin-top:24px;}
+  .field-label{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:7px;display:block;}
+  .field-group{margin-bottom:16px;}
+  .field-input-wrap{position:relative;}
+  .field-input{width:100%;border:1.5px solid var(--border);border-radius:13px;padding:12px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;background:#FAFCFF;color:var(--text);}
+  .field-input:focus{outline:none;border-color:var(--primary);}
+  .field-input.pw{padding-right:44px;}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted);padding:6px;}
+  .field-error{color:#C24545;font-size:11.5px;font-weight:600;margin-top:6px;min-height:14px;}
+
+  .row-between{display:flex;align-items:center;justify-content:space-between;margin:2px 0 18px;}
+  .remember{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none;}
+  .remember input{accent-color:var(--primary);width:15px;height:15px;cursor:pointer;}
+  .forgot-link{font-size:12px;font-weight:700;color:var(--primary);background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+  .forgot-link:hover{color:var(--primary-dark);}
+
+  .btn-primary{width:100%;border:none;border-radius:14px;padding:14px;font-weight:700;font-size:14.5px;background:var(--primary);color:#fff;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 10px 22px rgba(46,107,242,0.28);}
+  .btn-primary:hover{background:var(--primary-dark);}
+
+  .divider{display:flex;align-items:center;gap:10px;margin:20px 0;}
+  .divider .line{flex:1;height:1px;background:var(--border);}
+  .divider span{font-size:11px;color:var(--muted);font-weight:700;}
+
+  .signup-note{text-align:center;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px;}
+  .signup-note a,.signup-note button{color:var(--primary);font-weight:700;text-decoration:none;background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;}
+  .signup-note a:hover,.signup-note button:hover{color:var(--primary-dark);}
+
+  .demo-note{display:flex;gap:10px;align-items:flex-start;background:var(--primary-light);border-radius:14px;padding:12px 13px;margin-top:20px;font-size:11.5px;color:var(--primary-dark);font-weight:600;line-height:1.6;}
+
+  .credit-mini{position:relative;z-index:1;text-align:center;font-size:10.5px;color:var(--muted);padding:20px 20px 0;font-weight:500;line-height:1.6;}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:#fff;padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:all .25s ease;pointer-events:none;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.2);text-align:center;max-width:80vw;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<div class="bg-blobs"><span></span><span></span><span></span></div>
+
+<div class="topbar">
+  <a class="back-btn" href="index.html">←</a>
+  <div class="lang-switch">
+    <button class="lang-btn" onclick="toggleLangMenu()">🌐 <span id="langCode">EN</span></button>
+    <div class="lang-menu" id="langMenu">
+      <div class="lang-option" id="langOptEn" onclick="setLang('en')">🇬🇧 English</div>
+      <div class="lang-option" id="langOptId" onclick="setLang('id')">🇮🇩 Bahasa Indonesia</div>
+      <div class="lang-option disabled">🇪🇸 Español <span class="lang-soon">Soon</span></div>
+      <div class="lang-option disabled">🇫🇷 Français <span class="lang-soon">Soon</span></div>
+      <div class="lang-option disabled">🇨🇳 中文 <span class="lang-soon">Soon</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="mark">N</div>
+  <div class="title" data-i18n="title">Parent Login</div>
+  <p class="sub" data-i18n="sub">Log in to monitor and support your child's digital wellbeing.</p>
+
+  <div class="login-card">
+    <div class="field-group">
+      <label class="field-label" data-i18n="emailLabel">Email or phone number</label>
+      <div class="field-input-wrap">
+        <input class="field-input" type="text" id="emailInput" data-i18n-placeholder="emailPlaceholder" placeholder="you@example.com">
+      </div>
+      <div class="field-error" id="emailError"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" data-i18n="pwLabel">Password</label>
+      <div class="field-input-wrap">
+        <input class="field-input pw" type="password" id="pwInput" data-i18n-placeholder="pwPlaceholder" placeholder="••••••••">
+        <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePw()">👁️</button>
+      </div>
+      <div class="field-error" id="pwError"></div>
+    </div>
+
+    <div class="row-between">
+      <label class="remember"><input type="checkbox" id="rememberChk"><span data-i18n="remember">Remember me</span></label>
+      <button class="forgot-link" onclick="forgotPw()" data-i18n="forgot">Forgot password?</button>
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()" data-i18n="loginBtn">Log In</button>
+
+    <div class="divider"><div class="line"></div><span data-i18n="or">OR</span><div class="line"></div></div>
+
+    <p class="signup-note" data-i18n-html="signupNote">Don't have an account? <button onclick="notYetAvailable()">Sign up</button></p>
+
+    <div class="demo-note">
+      <span>ℹ️</span>
+      <span data-i18n="demoNote">This is an educational prototype — enter any email and password to continue to the parent dashboard.</span>
+    </div>
+  </div>
+
+  <div class="credit-mini">
+    🛡️ NURVA Team — SMA Sains Wahid Hasyim Yogyakarta<br>
+    <span data-i18n="footerNote">Educational prototype referencing Indonesian Government Regulation No. 17 of 2025 on Child Protection in the Digital Space.</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const I18N = {
+  en:{
+    title:"Parent Login",
+    sub:"Log in to monitor and support your child's digital wellbeing.",
+    emailLabel:"Email or phone number",
+    emailPlaceholder:"you@example.com",
+    pwLabel:"Password",
+    pwPlaceholder:"••••••••",
+    remember:"Remember me",
+    forgot:"Forgot password?",
+    loginBtn:"Log In",
+    or:"OR",
+    signupNote:"Don't have an account? <button onclick=\"notYetAvailable()\">Sign up</button>",
+    demoNote:"This is an educational prototype — enter any email and password to continue to the parent dashboard.",
+    footerNote:"Educational prototype referencing Indonesian Government Regulation No. 17 of 2025 on Child Protection in the Digital Space.",
+    emailRequired:"Please enter your email or phone number.",
+    pwRequired:"Please enter your password.",
+    forgotToast:"Password reset link sent (demo only).",
+    signupToast:"Sign-up isn't available in this prototype yet.",
+    welcomeToast:(name)=>`Welcome back, ${name}!`
+  },
+  id:{
+    title:"Login Orang Tua",
+    sub:"Masuk untuk memantau dan mendampingi kesehatan digital anak Anda.",
+    emailLabel:"Email atau nomor HP",
+    emailPlaceholder:"kamu@contoh.com",
+    pwLabel:"Kata sandi",
+    pwPlaceholder:"••••••••",
+    remember:"Ingat saya",
+    forgot:"Lupa kata sandi?",
+    loginBtn:"Masuk",
+    or:"ATAU",
+    signupNote:"Belum punya akun? <button onclick=\"notYetAvailable()\">Daftar</button>",
+    demoNote:"Ini adalah prototype edukasi — masukkan email dan kata sandi apa saja untuk lanjut ke dashboard orang tua.",
+    footerNote:"Prototype edukasi mengacu PP Nomor 17 Tahun 2025 tentang Perlindungan Anak di Ranah Digital.",
+    emailRequired:"Masukkan email atau nomor HP kamu.",
+    pwRequired:"Masukkan kata sandi kamu.",
+    forgotToast:"Tautan reset kata sandi telah dikirim (hanya demo).",
+    signupToast:"Fitur daftar belum tersedia di prototype ini.",
+    welcomeToast:(name)=>`Selamat datang kembali, ${name}!`
+  }
+};
+let currentLang = localStorage.getItem('nurva_lang') || 'en';
+function t(key,...a){ const d=I18N[currentLang]||I18N.en; const v=d[key]; return typeof v==='function' ? v(...a) : v; }
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+function toggleLangMenu(){ document.getElementById('langMenu').classList.toggle('open'); }
+document.addEventListener('click',e=>{ const w=document.querySelector('.lang-switch'); if(w && !w.contains(e.target)) document.getElementById('langMenu').classList.remove('open'); });
+function setLang(lang){ currentLang=lang; localStorage.setItem('nurva_lang',lang); render(); document.getElementById('langMenu').classList.remove('open'); }
+
+function togglePw(){
+  const inp=document.getElementById('pwInput');
+  const isPw = inp.type==='password';
+  inp.type = isPw ? 'text' : 'password';
+  document.getElementById('pwToggle').textContent = isPw ? '🙈' : '👁️';
+}
+
+function forgotPw(){ toast(t('forgotToast')); }
+function notYetAvailable(){ toast(t('signupToast')); }
+
+function doLogin(){
+  const email=document.getElementById('emailInput').value.trim();
+  const pw=document.getElementById('pwInput').value;
+  let ok=true;
+  document.getElementById('emailError').textContent='';
+  document.getElementById('pwError').textContent='';
+  if(!email){ document.getElementById('emailError').textContent=t('emailRequired'); ok=false; }
+  if(!pw){ document.getElementById('pwError').textContent=t('pwRequired'); ok=false; }
+  if(!ok) return;
+
+  localStorage.setItem('nurva_parent_logged_in','true');
+  localStorage.setItem('nurva_parent_email', email);
+  if(document.getElementById('rememberChk').checked){
+    localStorage.setItem('nurva_parent_remember','true');
+  }
+  const displayName = email.includes('@') ? email.split('@')[0] : email;
+  toast(t('welcomeToast', displayName));
+  setTimeout(()=>{ window.location.href='parent-dashboard.html'; }, 900);
+}
+
+function render(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=t(el.getAttribute('data-i18n')); if(v!==undefined) el.textContent=v; });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const v=t(el.getAttribute('data-i18n-html')); if(v!==undefined) el.innerHTML=v; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{ const v=t(el.getAttribute('data-i18n-placeholder')); if(v!==undefined) el.setAttribute('placeholder',v); });
+  document.getElementById('langCode').textContent=currentLang.toUpperCase();
+  document.getElementById('langOptEn').classList.toggle('active',currentLang==='en');
+  document.getElementById('langOptId').classList.toggle('active',currentLang==='id');
+  document.documentElement.lang=currentLang;
+}
+render();
+</script>
+</body>
+</html>
